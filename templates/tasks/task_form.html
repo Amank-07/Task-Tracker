@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_create %}New Task{% else %}Edit Task{% endif %} | Task Manager
+{% endblock %}
+
+{% block content %}
+<h2>{% if is_create %}New Task{% else %}Edit Task{% endif %}</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <label for="{{ form.title.id_for_label }}">Title</label>
+    {{ form.title.errors }}
+    {{ form.title }}
+
+    <label for="{{ form.description.id_for_label }}">Description</label>
+    {{ form.description.errors }}
+    {{ form.description }}
+
+    <label for="{{ form.completed.id_for_label }}">Completed</label>
+    {{ form.completed.errors }}
+    {{ form.completed }}
+
+    <button type="submit" class="btn">
+        {% if is_create %}Create{% else %}Save{% endif %}
+    </button>
+    <a href="{% url 'task_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Tasks | Task Manager{% endblock %}
+
+{% block content %}
+<h2>My Tasks</h2>
+
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'task_create' %}" class="btn">New Task</a>
+</div>
+
+<form method="get" style="margin-bottom: 1rem;">
+    <label for="id_status">Filter:</label>
+    <select name="status" id="id_status" onchange="this.form.submit()">
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+        <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+    </select>
+    <noscript>
+        <button type="submit" class="btn btn-secondary">Apply</button>
+    </noscript>
+</form>
+
+{% if tasks %}
+    <ul style="list-style: none; padding-left: 0;">
+        {% for task in tasks %}
+            <li style="border-bottom: 1px solid #eee; padding: 0.5rem 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <form method="post" action="{% url 'task_toggle' task.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary" style="margin-right: 0.5rem;">
+                                {% if task.completed %}Mark Pending{% else %}Mark Complete{% endif %}
+                            </button>
+                        </form>
+                        <strong{% if task.completed %} style="text-decoration: line-through; opacity: 0.7;"{% endif %}>
+                            {{ task.title }}
+                        </strong>
+                        <div style="font-size: 0.85rem; color: #777;">
+                            Created: {{ task.created_at|date:"Y-m-d H:i" }}
+                            {% if task.completed %} | Completed{% endif %}
+                        </div>
+                        {% if task.description %}
+                            <div style="margin-top: 0.25rem; font-size: 0.95rem;">
+                                {{ task.description|linebreaksbr }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <a href="{% url 'task_update' task.pk %}" class="btn btn-secondary">Edit</a>
+                        <a href="{% url 'task_delete' task.pk %}" class="btn btn-danger">Delete</a>
+                    </div>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No tasks yet. <a href="{% url 'task_create' %}">Create your first task</a>.</p>
+{% endif %}
+{% endblock %}
+
